@@ -54,13 +54,17 @@ OBJECTS_DIR   = ./
 
 SOURCES       = ../../main.cpp \
 		../../networkdevice.cpp \
-		../../networkmonitor.cpp moc_networkdevice.cpp \
-		moc_networkmonitor.cpp
+		../../networkmonitor.cpp \
+		../../writenetworklogs.cpp moc_networkdevice.cpp \
+		moc_networkmonitor.cpp \
+		moc_writenetworklogs.cpp
 OBJECTS       = main.o \
 		networkdevice.o \
 		networkmonitor.o \
+		writenetworklogs.o \
 		moc_networkdevice.o \
-		moc_networkmonitor.o
+		moc_networkmonitor.o \
+		moc_writenetworklogs.o
 DIST          = /Qt/6.12.1/gcc_64/mkspecs/features/spec_pre.prf \
 		/Qt/6.12.1/gcc_64/mkspecs/common/unix.conf \
 		/Qt/6.12.1/gcc_64/mkspecs/common/linux.conf \
@@ -320,10 +324,12 @@ DIST          = /Qt/6.12.1/gcc_64/mkspecs/features/spec_pre.prf \
 		../../Exceptions/FileOpenException.h \
 		../../Exceptions/FileEmptyException.h \
 		../../Exceptions/FileNotValidException.h \
-		../../Exceptions/FileException.cpp \
-		../../networkmonitor.h ../../main.cpp \
+		../../networkmonitor.h \
+		../../writenetworklogs.h \
+		../../Exceptions/FileWriteException.h ../../main.cpp \
 		../../networkdevice.cpp \
-		../../networkmonitor.cpp
+		../../networkmonitor.cpp \
+		../../writenetworklogs.cpp
 QMAKE_TARGET  = Training_T1
 DESTDIR       = 
 TARGET        = Training_T1
@@ -861,8 +867,8 @@ distdir: FORCE
 	@test -d $(DISTDIR) || mkdir -p $(DISTDIR)
 	$(COPY_FILE) --parents $(DIST) $(DISTDIR)/
 	$(COPY_FILE) --parents ../../../Qt/6.12.1/gcc_64/mkspecs/features/data/dummy.cpp $(DISTDIR)/
-	$(COPY_FILE) --parents ../../networkdevice.h ../../Exceptions/FileException.h ../../Exceptions/FileNotFoundException.h ../../Exceptions/FileOpenException.h ../../Exceptions/FileEmptyException.h ../../Exceptions/FileNotValidException.h ../../Exceptions/FileException.cpp ../../networkmonitor.h $(DISTDIR)/
-	$(COPY_FILE) --parents ../../main.cpp ../../networkdevice.cpp ../../networkmonitor.cpp $(DISTDIR)/
+	$(COPY_FILE) --parents ../../networkdevice.h ../../Exceptions/FileException.h ../../Exceptions/FileNotFoundException.h ../../Exceptions/FileOpenException.h ../../Exceptions/FileEmptyException.h ../../Exceptions/FileNotValidException.h ../../networkmonitor.h ../../writenetworklogs.h ../../Exceptions/FileWriteException.h $(DISTDIR)/
+	$(COPY_FILE) --parents ../../main.cpp ../../networkdevice.cpp ../../networkmonitor.cpp ../../writenetworklogs.cpp $(DISTDIR)/
 
 
 clean: compiler_clean 
@@ -894,9 +900,9 @@ compiler_moc_predefs_clean:
 moc_predefs.h: ../../../Qt/6.12.1/gcc_64/mkspecs/features/data/dummy.cpp
 	g++ -pipe -g -std=gnu++17 -Wall -Wextra -fPIC -dM -E -o moc_predefs.h ../../../Qt/6.12.1/gcc_64/mkspecs/features/data/dummy.cpp
 
-compiler_moc_header_make_all: moc_networkdevice.cpp moc_networkmonitor.cpp
+compiler_moc_header_make_all: moc_networkdevice.cpp moc_networkmonitor.cpp moc_writenetworklogs.cpp
 compiler_moc_header_clean:
-	-$(DEL_FILE) moc_networkdevice.cpp moc_networkmonitor.cpp
+	-$(DEL_FILE) moc_networkdevice.cpp moc_networkmonitor.cpp moc_writenetworklogs.cpp
 moc_networkdevice.cpp: ../../networkdevice.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/QObject \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/qobject.h \
@@ -1127,9 +1133,145 @@ moc_networkmonitor.cpp: ../../networkmonitor.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/qcontainerinfo.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/qobject_impl.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/qbindingstorage.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/QDebug \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qdebug.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtextstream.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcontiguouscache.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qsharedpointer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qshareddata.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qsharedpointer_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qmap.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qshareddata_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qset.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qhash.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qvarlengtharray.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qalloc.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/QProcess \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qprocess.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qiodevice.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qspan.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q20iterator.h \
+		../../networkdevice.h \
 		moc_predefs.h \
 		../../../Qt/6.12.1/gcc_64/libexec/moc
 	/home/moyehya/Qt/6.12.1/gcc_64/libexec/moc $(DEFINES) --include /home/moyehya/Training_T1/build/Desktop_Qt_6_12_1_Debug/moc_predefs.h -I/home/moyehya/Qt/6.12.1/gcc_64/mkspecs/linux-g++ -I/home/moyehya/Training_T1 -I/home/moyehya/Qt/6.12.1/gcc_64/include -I/home/moyehya/Qt/6.12.1/gcc_64/include/QtCore -I. -I/usr/include/c++/15 -I/usr/include/x86_64-linux-gnu/c++/15 -I/usr/include/c++/15/backward -I/usr/lib/gcc/x86_64-linux-gnu/15/include -I/usr/local/include -I/usr/include/x86_64-linux-gnu -I/usr/include ../../networkmonitor.h -o moc_networkmonitor.cpp
+
+moc_writenetworklogs.cpp: ../../writenetworklogs.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/QObject \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qobject.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qobjectdefs.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qnamespace.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qglobal.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtcoreglobal.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtversionchecks.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtconfiginclude.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qconfig.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtcore-config.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtconfigmacros.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtdeprecationdefinitions.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcompilerdetection.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qprocessordetection.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qsystemdetection.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtpreprocessorsupport.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtcoreexports.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtdeprecationmarkers.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtclasshelpermacros.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qassert.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtnoop.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtypes.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtversion.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtypeinfo.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcontainerfwd.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qsysinfo.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qlogging.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qflags.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcompare_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qatomic.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qbasicatomic.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qatomic_cxx11.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qgenericatomic.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qyieldcpu.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qconstructormacros.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qdarwinhelpers.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qexceptionhandling.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qforeach.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qttypetraits.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qfunctionpointer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qglobalstatic.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qmalloc.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qminmax.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qnumeric.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q20type_traits.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qoverload.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qswap.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtenvironmentvariables.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtresource.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qttranslation.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qversiontagging.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcompare.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstdlibdetection.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcomparehelpers.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtmetamacros.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qobjectdefs_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qfunctionaltools_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstring.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qchar.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qbytearray.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qrefcount.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qarraydata.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qpair.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qarraydatapointer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qarraydataops.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcontainertools_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qxptype_traits.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q23type_traits.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q20functional.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q20memory.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q17memory.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qbytearrayalgorithms.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qbytearrayview.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringfwd.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qlatin1stringview.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringview.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringalgorithms.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qanystringview.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qutf8stringview.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringtokenizer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringbuilder.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringconverter.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringconverter_base.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qlist.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qhashfunctions.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qbitarray.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qiterator.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qscopeguard.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qbytearraylist.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringlist.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qalgorithms.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q20bit.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qsimd.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringmatcher.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcoreevent.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qbasictimer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qabstracteventdispatcher.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qeventloop.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qdeadlinetimer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qmetatype.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qdatastream.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qiodevicebase.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qscopedpointer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qfloat16.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qmath.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtformat_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qiterable.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtaggedpointer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qmetacontainer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcontainerinfo.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qobject_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qbindingstorage.h \
+		moc_predefs.h \
+		../../../Qt/6.12.1/gcc_64/libexec/moc
+	/home/moyehya/Qt/6.12.1/gcc_64/libexec/moc $(DEFINES) --include /home/moyehya/Training_T1/build/Desktop_Qt_6_12_1_Debug/moc_predefs.h -I/home/moyehya/Qt/6.12.1/gcc_64/mkspecs/linux-g++ -I/home/moyehya/Training_T1 -I/home/moyehya/Qt/6.12.1/gcc_64/include -I/home/moyehya/Qt/6.12.1/gcc_64/include/QtCore -I. -I/usr/include/c++/15 -I/usr/include/x86_64-linux-gnu/c++/15 -I/usr/include/c++/15/backward -I/usr/lib/gcc/x86_64-linux-gnu/15/include -I/usr/local/include -I/usr/include/x86_64-linux-gnu -I/usr/include ../../writenetworklogs.h -o moc_writenetworklogs.cpp
 
 compiler_moc_objc_header_make_all:
 compiler_moc_objc_header_clean:
@@ -1296,8 +1438,11 @@ main.o: ../../main.cpp ../../../Qt/6.12.1/gcc_64/include/QtCore/QCoreApplication
 		../../../Qt/6.12.1/gcc_64/include/QtCore/qiodevice.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/qspan.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/q20iterator.h \
-		../../networkdevice.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/QObject \
+		../../networkdevice.h \
+		../../networkmonitor.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/QProcess \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qprocess.h \
 		../../Exceptions/FileOpenException.h \
 		../../Exceptions/FileException.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/QException \
@@ -1546,14 +1691,195 @@ networkmonitor.o: ../../networkmonitor.cpp ../../networkmonitor.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/qmetacontainer.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/qcontainerinfo.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/qobject_impl.h \
-		../../../Qt/6.12.1/gcc_64/include/QtCore/qbindingstorage.h
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qbindingstorage.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/QDebug \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qdebug.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtextstream.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcontiguouscache.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qsharedpointer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qshareddata.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qsharedpointer_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qmap.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qshareddata_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qset.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qhash.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qvarlengtharray.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qalloc.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/QProcess \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qprocess.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qiodevice.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qspan.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q20iterator.h \
+		../../networkdevice.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/QFile \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qfile.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qfiledevice.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/QDate \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qdatetime.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcalendar.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qlocale.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qvariant.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q23utility.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q20utility.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/QTime \
+		../../writenetworklogs.h
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o networkmonitor.o ../../networkmonitor.cpp
+
+writenetworklogs.o: ../../writenetworklogs.cpp ../../writenetworklogs.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/QObject \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qobject.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qobjectdefs.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qnamespace.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qglobal.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtcoreglobal.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtversionchecks.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtconfiginclude.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qconfig.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtcore-config.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtconfigmacros.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtdeprecationdefinitions.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcompilerdetection.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qprocessordetection.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qsystemdetection.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtpreprocessorsupport.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtcoreexports.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtdeprecationmarkers.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtclasshelpermacros.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qassert.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtnoop.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtypes.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtversion.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtypeinfo.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcontainerfwd.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qsysinfo.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qlogging.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qflags.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcompare_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qatomic.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qbasicatomic.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qatomic_cxx11.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qgenericatomic.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qyieldcpu.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qconstructormacros.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qdarwinhelpers.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qexceptionhandling.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qforeach.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qttypetraits.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qfunctionpointer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qglobalstatic.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qmalloc.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qminmax.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qnumeric.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q20type_traits.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qoverload.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qswap.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtenvironmentvariables.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtresource.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qttranslation.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qversiontagging.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcompare.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstdlibdetection.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcomparehelpers.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtmetamacros.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qobjectdefs_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qfunctionaltools_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstring.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qchar.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qbytearray.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qrefcount.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qarraydata.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qpair.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qarraydatapointer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qarraydataops.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcontainertools_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qxptype_traits.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q23type_traits.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q20functional.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q20memory.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q17memory.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qbytearrayalgorithms.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qbytearrayview.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringfwd.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qlatin1stringview.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringview.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringalgorithms.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qanystringview.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qutf8stringview.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringtokenizer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringbuilder.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringconverter.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringconverter_base.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qlist.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qhashfunctions.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qbitarray.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qiterator.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qscopeguard.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qbytearraylist.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringlist.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qalgorithms.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q20bit.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qsimd.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qstringmatcher.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcoreevent.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qbasictimer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qabstracteventdispatcher.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qeventloop.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qdeadlinetimer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qmetatype.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qdatastream.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qiodevicebase.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qscopedpointer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qfloat16.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qmath.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtformat_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qiterable.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtaggedpointer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qmetacontainer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcontainerinfo.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qobject_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qbindingstorage.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/QFile \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qfile.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qfiledevice.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qiodevice.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qspan.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q20iterator.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/QDate \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qdatetime.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcalendar.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qlocale.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qvariant.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qdebug.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qtextstream.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qcontiguouscache.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qsharedpointer.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qshareddata.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qsharedpointer_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qmap.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qshareddata_impl.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qset.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qhash.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qvarlengtharray.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qalloc.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q23utility.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/q20utility.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/QTime \
+		../../Exceptions/FileOpenException.h \
+		../../Exceptions/FileException.h \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/QException \
+		../../../Qt/6.12.1/gcc_64/include/QtCore/qexception.h \
+		../../Exceptions/FileNotFoundException.h \
+		../../Exceptions/FileWriteException.h
+	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o writenetworklogs.o ../../writenetworklogs.cpp
 
 moc_networkdevice.o: moc_networkdevice.cpp 
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o moc_networkdevice.o moc_networkdevice.cpp
 
 moc_networkmonitor.o: moc_networkmonitor.cpp 
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o moc_networkmonitor.o moc_networkmonitor.cpp
+
+moc_writenetworklogs.o: moc_writenetworklogs.cpp 
+	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o moc_writenetworklogs.o moc_writenetworklogs.cpp
 
 ####### Install
 

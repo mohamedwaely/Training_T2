@@ -28,10 +28,7 @@ QList<NetworkDevice*> read_devices(const QString &fileName){
         throw FileEmptyException(fileName);
 
     QTextStream txt_stream(&file);
-    // QString data = txt_stream.readAll();
-    // if(data.length()==0){
-    //     throw FileEmptyException(fileName);
-    // }
+
 
     QList<NetworkDevice*> devices;
 
@@ -77,6 +74,7 @@ int main(int argc, char *argv[])
     QCoreApplication a(argc, argv);
 
     QList<NetworkDevice*> devices;
+    NetworkMonitor monitor(&a);
 
 
     try{
@@ -89,7 +87,7 @@ int main(int argc, char *argv[])
     }
 
 
-    NetworkMonitor monitor(&a);
+
 
     setParent_Devices(devices, &monitor);
 

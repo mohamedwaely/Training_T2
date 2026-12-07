@@ -25,6 +25,10 @@ public slots:
 
     void set_M_devices(QList<NetworkDevice*> devices){
         this->m_devices=devices;
+        for (NetworkDevice *device : m_devices) {
+            connect(device, &NetworkDevice::statusChanged,
+                    this, &NetworkMonitor::onDeviceStatusChanged);
+        }
     }
 private:
     QList<NetworkDevice*>m_devices;

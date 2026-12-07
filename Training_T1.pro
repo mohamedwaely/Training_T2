@@ -11,7 +11,8 @@ CONFIG += c++17 cmdline
 SOURCES += \
     main.cpp \
     networkdevice.cpp \
-    networkmonitor.cpp
+    networkmonitor.cpp \
+    writenetworklogs.cpp
 
 
 HEADERS += \
@@ -21,8 +22,9 @@ HEADERS += \
     Exceptions/FileOpenException.h \
     Exceptions/FileEmptyException.h \
     Exceptions/FileNotValidException.h \
-    Exceptions/FileException.cpp \
-    networkmonitor.h
+    networkmonitor.h \
+    writenetworklogs.h \
+    Exceptions/FileWriteException.h
 
 
 # Default rules for deployment.
