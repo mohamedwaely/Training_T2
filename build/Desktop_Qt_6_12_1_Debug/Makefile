@@ -14,10 +14,10 @@ EQ            = =
 
 CC            = gcc
 CXX           = g++
-DEFINES       = -DQT_QML_DEBUG -DQT_CORE_LIB
+DEFINES       = -DQT_QML_DEBUG -DQT_NETWORK_LIB -DQT_CORE_LIB
 CFLAGS        = -pipe -g -Wall -Wextra -fPIC -D_REENTRANT $(DEFINES)
 CXXFLAGS      = -pipe -g -std=gnu++17 -Wall -Wextra -fPIC -D_REENTRANT $(DEFINES)
-INCPATH       = -I../../../Training_T1 -I. -I../../../Qt/6.12.1/gcc_64/include -I../../../Qt/6.12.1/gcc_64/include/QtCore -I. -I../../../Qt/6.12.1/gcc_64/mkspecs/linux-g++
+INCPATH       = -I../../../Training_T1 -I. -I../../../Qt/6.12.1/gcc_64/include -I../../../Qt/6.12.1/gcc_64/include/QtNetwork -I../../../Qt/6.12.1/gcc_64/include/QtCore -I. -I../../../Qt/6.12.1/gcc_64/mkspecs/linux-g++
 QMAKE         = /home/moyehya/Qt/6.12.1/gcc_64/bin/qmake
 DEL_FILE      = rm -f
 CHK_DIR_EXISTS= test -d
@@ -40,7 +40,7 @@ DISTNAME      = Training_T11.0.0
 DISTDIR = /home/moyehya/Training_T1/build/Desktop_Qt_6_12_1_Debug/.tmp/Training_T11.0.0
 LINK          = g++
 LFLAGS        = -Wl,-rpath,/home/moyehya/Qt/6.12.1/gcc_64/lib
-LIBS          = $(SUBLIBS) /home/moyehya/Qt/6.12.1/gcc_64/lib/libQt6Core.so -lpthread   
+LIBS          = $(SUBLIBS) /home/moyehya/Qt/6.12.1/gcc_64/lib/libQt6Network.so /home/moyehya/Qt/6.12.1/gcc_64/lib/libQt6Core.so -lpthread   
 AR            = ar cqs
 RANLIB        = 
 SED           = sed
@@ -595,6 +595,7 @@ Makefile: ../../Training_T1.pro ../../../Qt/6.12.1/gcc_64/mkspecs/features/spec_
 		../../../Qt/6.12.1/gcc_64/mkspecs/features/yacc.prf \
 		../../../Qt/6.12.1/gcc_64/mkspecs/features/lex.prf \
 		../../Training_T1.pro \
+		../../../Qt/6.12.1/gcc_64/lib/libQt6Network.prl \
 		../../../Qt/6.12.1/gcc_64/lib/libQt6Core.prl
 	$(QMAKE) -o Makefile ../../Training_T1.pro -spec linux-g++ CONFIG+=debug CONFIG+=qml_debug
 ../../../Qt/6.12.1/gcc_64/mkspecs/features/spec_pre.prf:
@@ -851,6 +852,7 @@ Makefile: ../../Training_T1.pro ../../../Qt/6.12.1/gcc_64/mkspecs/features/spec_
 ../../../Qt/6.12.1/gcc_64/mkspecs/features/yacc.prf:
 ../../../Qt/6.12.1/gcc_64/mkspecs/features/lex.prf:
 ../../Training_T1.pro:
+../../../Qt/6.12.1/gcc_64/lib/libQt6Network.prl:
 ../../../Qt/6.12.1/gcc_64/lib/libQt6Core.prl:
 qmake: FORCE
 	@$(QMAKE) -o Makefile ../../Training_T1.pro -spec linux-g++ CONFIG+=debug CONFIG+=qml_debug
@@ -1018,7 +1020,7 @@ moc_networkdevice.cpp: ../../networkdevice.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/qbindingstorage.h \
 		moc_predefs.h \
 		../../../Qt/6.12.1/gcc_64/libexec/moc
-	/home/moyehya/Qt/6.12.1/gcc_64/libexec/moc $(DEFINES) --include /home/moyehya/Training_T1/build/Desktop_Qt_6_12_1_Debug/moc_predefs.h -I/home/moyehya/Qt/6.12.1/gcc_64/mkspecs/linux-g++ -I/home/moyehya/Training_T1 -I/home/moyehya/Qt/6.12.1/gcc_64/include -I/home/moyehya/Qt/6.12.1/gcc_64/include/QtCore -I. -I/usr/include/c++/15 -I/usr/include/x86_64-linux-gnu/c++/15 -I/usr/include/c++/15/backward -I/usr/lib/gcc/x86_64-linux-gnu/15/include -I/usr/local/include -I/usr/include/x86_64-linux-gnu -I/usr/include ../../networkdevice.h -o moc_networkdevice.cpp
+	/home/moyehya/Qt/6.12.1/gcc_64/libexec/moc $(DEFINES) --include /home/moyehya/Training_T1/build/Desktop_Qt_6_12_1_Debug/moc_predefs.h -I/home/moyehya/Qt/6.12.1/gcc_64/mkspecs/linux-g++ -I/home/moyehya/Training_T1 -I/home/moyehya/Qt/6.12.1/gcc_64/include -I/home/moyehya/Qt/6.12.1/gcc_64/include/QtNetwork -I/home/moyehya/Qt/6.12.1/gcc_64/include/QtCore -I. -I/usr/include/c++/15 -I/usr/include/x86_64-linux-gnu/c++/15 -I/usr/include/c++/15/backward -I/usr/lib/gcc/x86_64-linux-gnu/15/include -I/usr/local/include -I/usr/include/x86_64-linux-gnu -I/usr/include ../../networkdevice.h -o moc_networkdevice.cpp
 
 moc_networkmonitor.cpp: ../../networkmonitor.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/QObject \
@@ -1154,7 +1156,7 @@ moc_networkmonitor.cpp: ../../networkmonitor.h \
 		../../networkdevice.h \
 		moc_predefs.h \
 		../../../Qt/6.12.1/gcc_64/libexec/moc
-	/home/moyehya/Qt/6.12.1/gcc_64/libexec/moc $(DEFINES) --include /home/moyehya/Training_T1/build/Desktop_Qt_6_12_1_Debug/moc_predefs.h -I/home/moyehya/Qt/6.12.1/gcc_64/mkspecs/linux-g++ -I/home/moyehya/Training_T1 -I/home/moyehya/Qt/6.12.1/gcc_64/include -I/home/moyehya/Qt/6.12.1/gcc_64/include/QtCore -I. -I/usr/include/c++/15 -I/usr/include/x86_64-linux-gnu/c++/15 -I/usr/include/c++/15/backward -I/usr/lib/gcc/x86_64-linux-gnu/15/include -I/usr/local/include -I/usr/include/x86_64-linux-gnu -I/usr/include ../../networkmonitor.h -o moc_networkmonitor.cpp
+	/home/moyehya/Qt/6.12.1/gcc_64/libexec/moc $(DEFINES) --include /home/moyehya/Training_T1/build/Desktop_Qt_6_12_1_Debug/moc_predefs.h -I/home/moyehya/Qt/6.12.1/gcc_64/mkspecs/linux-g++ -I/home/moyehya/Training_T1 -I/home/moyehya/Qt/6.12.1/gcc_64/include -I/home/moyehya/Qt/6.12.1/gcc_64/include/QtNetwork -I/home/moyehya/Qt/6.12.1/gcc_64/include/QtCore -I. -I/usr/include/c++/15 -I/usr/include/x86_64-linux-gnu/c++/15 -I/usr/include/c++/15/backward -I/usr/lib/gcc/x86_64-linux-gnu/15/include -I/usr/local/include -I/usr/include/x86_64-linux-gnu -I/usr/include ../../networkmonitor.h -o moc_networkmonitor.cpp
 
 moc_writenetworklogs.cpp: ../../writenetworklogs.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/QObject \
@@ -1271,7 +1273,7 @@ moc_writenetworklogs.cpp: ../../writenetworklogs.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/qbindingstorage.h \
 		moc_predefs.h \
 		../../../Qt/6.12.1/gcc_64/libexec/moc
-	/home/moyehya/Qt/6.12.1/gcc_64/libexec/moc $(DEFINES) --include /home/moyehya/Training_T1/build/Desktop_Qt_6_12_1_Debug/moc_predefs.h -I/home/moyehya/Qt/6.12.1/gcc_64/mkspecs/linux-g++ -I/home/moyehya/Training_T1 -I/home/moyehya/Qt/6.12.1/gcc_64/include -I/home/moyehya/Qt/6.12.1/gcc_64/include/QtCore -I. -I/usr/include/c++/15 -I/usr/include/x86_64-linux-gnu/c++/15 -I/usr/include/c++/15/backward -I/usr/lib/gcc/x86_64-linux-gnu/15/include -I/usr/local/include -I/usr/include/x86_64-linux-gnu -I/usr/include ../../writenetworklogs.h -o moc_writenetworklogs.cpp
+	/home/moyehya/Qt/6.12.1/gcc_64/libexec/moc $(DEFINES) --include /home/moyehya/Training_T1/build/Desktop_Qt_6_12_1_Debug/moc_predefs.h -I/home/moyehya/Qt/6.12.1/gcc_64/mkspecs/linux-g++ -I/home/moyehya/Training_T1 -I/home/moyehya/Qt/6.12.1/gcc_64/include -I/home/moyehya/Qt/6.12.1/gcc_64/include/QtNetwork -I/home/moyehya/Qt/6.12.1/gcc_64/include/QtCore -I. -I/usr/include/c++/15 -I/usr/include/x86_64-linux-gnu/c++/15 -I/usr/include/c++/15/backward -I/usr/lib/gcc/x86_64-linux-gnu/15/include -I/usr/local/include -I/usr/include/x86_64-linux-gnu -I/usr/include ../../writenetworklogs.h -o moc_writenetworklogs.cpp
 
 compiler_moc_objc_header_make_all:
 compiler_moc_objc_header_clean:
@@ -1439,6 +1441,12 @@ main.o: ../../main.cpp ../../../Qt/6.12.1/gcc_64/include/QtCore/QCoreApplication
 		../../../Qt/6.12.1/gcc_64/include/QtCore/qspan.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/q20iterator.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/QObject \
+		../../../Qt/6.12.1/gcc_64/include/QtNetwork/QHostAddress \
+		../../../Qt/6.12.1/gcc_64/include/QtNetwork/qhostaddress.h \
+		../../../Qt/6.12.1/gcc_64/include/QtNetwork/qtnetworkglobal.h \
+		../../../Qt/6.12.1/gcc_64/include/QtNetwork/qtnetwork-config.h \
+		../../../Qt/6.12.1/gcc_64/include/QtNetwork/qtnetworkexports.h \
+		../../../Qt/6.12.1/gcc_64/include/QtNetwork/qabstractsocket.h \
 		../../networkdevice.h \
 		../../networkmonitor.h \
 		../../../Qt/6.12.1/gcc_64/include/QtCore/QProcess \

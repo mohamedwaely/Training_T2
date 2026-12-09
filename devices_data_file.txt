@@ -1,4 +1,4 @@
-Google,8.8.8.8
+OpenDNS,208.67.222.222
 CloudFlare,1.1.1.1
-Local_Router,192.168.1.1
-Wrong_IP,12.45.56
+LocalRouter,192.168.1.1
+Google,8.8.8.8

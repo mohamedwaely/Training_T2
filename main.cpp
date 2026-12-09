@@ -5,6 +5,8 @@
 #include <QFile>
 #include <QDebug>
 #include <QObject>
+#include <QHostAddress>
+#include <csignal>
 
 #include "networkdevice.h"
 #include "networkmonitor.h"
@@ -31,19 +33,33 @@ QList<NetworkDevice*> read_devices(const QString &fileName){
 
 
     QList<NetworkDevice*> devices;
+    long line_no_couter=0;
 
     while(!txt_stream.atEnd()){
-        QString line = txt_stream.readLine();
-        if(line.startsWith(QChar('#')) || line.trimmed().isEmpty()){
-            continue;
-        }
-        auto parts = line.split(',');
-        if(parts.size()!=2){
-            throw FileNotValidException(fileName);
-        }
-        //qInfo() << "Device Name:" << parts.first() << "With IP:" << parts.last();
-        devices.append(new NetworkDevice(parts[0], parts[1]));
+        try{
+            QString line = txt_stream.readLine();
+            line_no_couter++;
+            if(line.startsWith(QChar('#')) || line.trimmed().isEmpty()){
+                continue;
+            }
+            auto parts = line.split(',');
+            bool valid_IP_Address = NetworkMonitor::IPAddressValidity(parts.last());
+            if(valid_IP_Address){
+                qInfo()<<parts.first()<<" IP is Valid";
+            }
+            if(parts.size()!=2){
+                throw FileNotValidException(fileName);
+            }
+            if(!valid_IP_Address){
+                throw FileNotValidException(fileName, line_no_couter, parts.last());
+            }
+            //qInfo() << "Device Name:" << parts.first() << "With IP:" << parts.last();
+            devices.append(new NetworkDevice(parts[0], parts[1]));
 
+        }
+        catch(FileException &ex){
+            qCritical()<<"ERROR: "<<ex.Message();
+        }
     }
 
     file.close();
@@ -69,9 +85,17 @@ void setParent_Devices(QList<NetworkDevice*> &devices, NetworkMonitor *parentMon
 //     }
 // }
 
+void sigHandler(int)
+{
+    QCoreApplication::quit();
+}
+
 int main(int argc, char *argv[])
 {
     QCoreApplication a(argc, argv);
+    std::signal(SIGINT,  sigHandler);
+    std::signal(SIGTERM, sigHandler);
+
 
     QList<NetworkDevice*> devices;
     NetworkMonitor monitor(&a);
@@ -87,11 +111,10 @@ int main(int argc, char *argv[])
     }
 
 
-
-
     setParent_Devices(devices, &monitor);
 
     monitor.set_M_devices(devices);
+    monitor.FileChangesWatcher("devices_data_file.txt");
 
     QTimer *timer=new QTimer(&a);
 
@@ -99,7 +122,7 @@ int main(int argc, char *argv[])
 
     timer->start(5000);
 
-    QTimer::singleShot(20000, &a, &QCoreApplication::quit);
+    //QTimer::singleShot(20000, &a, &QCoreApplication::quit);
 
     //change_device_status(devices);
     //QTimer::singleShot(4000, &a, &QCoreApplication::quit);

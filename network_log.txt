@@ -1,3 +1,25 @@
-Local_Router  ONLINE  2026-12-07  00:10:28
-Google  ONLINE  2026-12-07  00:10:28
-CloudFlare  ONLINE  2026-12-07  00:10:28
+OpenDNS  ONLINE  2026-12-09  22:00:50 [LATENCT] is: 74.3
+CloudFlare  ONLINE  2026-12-09  22:00:50 [LATENCT] is: 74.6
+Google  ONLINE  2026-12-09  22:00:50 [LATENCT] is: 75.3
+OpenDNS  OFFLINE  2026-12-09  22:01:10 [LATENCT] is: 121
+CloudFlare  OFFLINE  2026-12-09  22:01:11 [LATENCT] is: 121
+CloudFlare  ONLINE  2026-12-09  22:01:15 [LATENCT] is: 121
+[ALERT] the deviceOpenDNS with IP_Address 208.67.222.22.  failed to Connect for: 3
+[RECOVERY] the deviceOpenDNS with IP_Address 208.67.222.222 with latenct 157 ms
+OpenDNS  ONLINE  2026-12-09  22:01:50 [LATENCT] is: 157
+OpenDNS  OFFLINE  2026-12-09  22:02:05 [LATENCT] is: 157
+[ALERT] the deviceOpenDNS with IP_Address 208.67.222.22.  failed to Connect for: 3
+[RECOVERY] the deviceOpenDNS with IP_Address 208.67.222.222 with latenct 96.3 ms
+OpenDNS  ONLINE  2026-12-09  22:02:20 [LATENCT] is: 157
+Local_Router  ONLINE  2026-12-09  22:11:51 [LATENCT] is: 4.76
+OpenDNS  ONLINE  2026-12-09  22:11:52 [LATENCT] is: 57.3
+CloudFlare  ONLINE  2026-12-09  22:11:52 [LATENCT] is: 58.5
+Google  ONLINE  2026-12-09  22:11:52 [LATENCT] is: 59.4
+Local_Router  ONLINE  2026-12-09  22:12:48 [LATENCT] is: 5.69
+OpenDNS  ONLINE  2026-12-09  22:12:48 [LATENCT] is: 57.4
+CloudFlare  ONLINE  2026-12-09  22:12:48 [LATENCT] is: 61
+Google  ONLINE  2026-12-09  22:12:48 [LATENCT] is: 59.6
+OpenDNS  OFFLINE  2026-12-09  22:13:09 [LATENCT] is: 61
+[ALERT] the deviceOpenDNS with IP_Address 208.67.222.22.  failed to Connect for: 3
+[RECOVERY] the deviceOpenDNS with IP_Address 208.67.222.222 with latenct 58.9 ms
+OpenDNS  ONLINE  2026-12-09  22:13:24 [LATENCT] is: 61
