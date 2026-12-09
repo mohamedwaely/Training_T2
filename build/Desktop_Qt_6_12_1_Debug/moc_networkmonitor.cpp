@@ -44,6 +44,15 @@ template <> constexpr inline auto NetworkMonitor::qt_create_metaobjectdata<qt_me
         "",
         "device_name",
         "isOnline",
+        "latenct",
+        "onDeviceAlert",
+        "deviceName",
+        "ip",
+        "failCount",
+        "onDeviceRecovery",
+        "latenct_ms",
+        "onFileChanged",
+        "path",
         "IP_Activity_Checker",
         "set_M_devices",
         "QList<NetworkDevice*>",
@@ -52,14 +61,26 @@ template <> constexpr inline auto NetworkMonitor::qt_create_metaobjectdata<qt_me
 
     QtMocHelpers::UintData qt_methods {
         // Slot 'onDeviceStatusChanged'
-        QtMocHelpers::SlotData<void(QString, bool)>(1, 2, QMC::AccessPublic, QMetaType::Void, {{
-            { QMetaType::QString, 3 }, { QMetaType::Bool, 4 },
+        QtMocHelpers::SlotData<void(QString, bool, double)>(1, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::QString, 3 }, { QMetaType::Bool, 4 }, { QMetaType::Double, 5 },
+        }}),
+        // Slot 'onDeviceAlert'
+        QtMocHelpers::SlotData<void(QString, QString, int)>(6, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::QString, 7 }, { QMetaType::QString, 8 }, { QMetaType::Int, 9 },
+        }}),
+        // Slot 'onDeviceRecovery'
+        QtMocHelpers::SlotData<void(QString, QString, double)>(10, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::QString, 7 }, { QMetaType::QString, 8 }, { QMetaType::Double, 11 },
+        }}),
+        // Slot 'onFileChanged'
+        QtMocHelpers::SlotData<void(const QString &)>(12, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::QString, 13 },
         }}),
         // Slot 'IP_Activity_Checker'
-        QtMocHelpers::SlotData<void()>(5, 2, QMC::AccessPublic, QMetaType::Void),
+        QtMocHelpers::SlotData<void()>(14, 2, QMC::AccessPublic, QMetaType::Void),
         // Slot 'set_M_devices'
-        QtMocHelpers::SlotData<void(QList<NetworkDevice*>)>(6, 2, QMC::AccessPublic, QMetaType::Void, {{
-            { 0x80000000 | 7, 8 },
+        QtMocHelpers::SlotData<void(QList<NetworkDevice*>)>(15, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { 0x80000000 | 16, 17 },
         }}),
     };
     QtMocHelpers::UintData qt_properties {
@@ -84,16 +105,19 @@ void NetworkMonitor::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
     auto *_t = static_cast<NetworkMonitor *>(_o);
     if (_c == QMetaObject::InvokeMetaMethod) {
         switch (_id) {
-        case 0: _t->onDeviceStatusChanged((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[2]))); break;
-        case 1: _t->IP_Activity_Checker(); break;
-        case 2: _t->set_M_devices((*reinterpret_cast<std::add_pointer_t<QList<NetworkDevice*>>>(_a[1]))); break;
+        case 0: _t->onDeviceStatusChanged((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<double>>(_a[3]))); break;
+        case 1: _t->onDeviceAlert((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[3]))); break;
+        case 2: _t->onDeviceRecovery((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<double>>(_a[3]))); break;
+        case 3: _t->onFileChanged((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1]))); break;
+        case 4: _t->IP_Activity_Checker(); break;
+        case 5: _t->set_M_devices((*reinterpret_cast<std::add_pointer_t<QList<NetworkDevice*>>>(_a[1]))); break;
         default: ;
         }
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
         switch (_id) {
         default: *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType(); break;
-        case 2:
+        case 5:
             switch (*reinterpret_cast<int*>(_a[1])) {
             default: *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType(); break;
             case 0:
@@ -123,14 +147,14 @@ int NetworkMonitor::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 3)
+        if (_id < 6)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 3;
+        _id -= 6;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 3)
+        if (_id < 6)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 3;
+        _id -= 6;
     }
     return _id;
 }

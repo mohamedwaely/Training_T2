@@ -3,9 +3,16 @@
 #include <QDebug>
 #include <QFile>
 #include <QDate>
-#include <QTime>
+#include <QTimer>
+#include <QHostAddress>
+#include <QPointer>
+#include <QSharedPointer>
 
 #include <writenetworklogs.h>
+#include "Exceptions/FileOpenException.h"
+#include "Exceptions/FileNotFoundException.h"
+#include "Exceptions/FileEmptyException.h"
+#include "Exceptions/FileNotValidException.h"
 
 NetworkMonitor::NetworkMonitor(QObject *parent)
     : QObject{parent}
@@ -22,39 +29,284 @@ NetworkMonitor::~NetworkMonitor(){
 
 }
 
-
-void NetworkMonitor::onDeviceStatusChanged(QString device_name, bool isOnline){
-    QString STATUS = (isOnline == true)? "ONLINE" : "OFFLINE";
-
-    qInfo()<<"The Device that holds name: "<< device_name<<" is CHANGED to: "<< STATUS;
-    WriteNetworkLogs::Write_Logs(device_name, STATUS, "network_log.txt");
-}
-
-
-void NetworkMonitor::IP_Activity_Checker(){
-
-    qInfo()<<"--------------- SCAN CYCLE ----------";
-
-    foreach (NetworkDevice *device, this->m_devices) {
-         QProcess *pingprocess=new QProcess();
-        connect(pingprocess, &QProcess::finished, this, [=](int exitCode, QProcess::ExitStatus exitStatus){
-            bool active=0;
-            if(exitStatus==QProcess::NormalExit && exitCode==0){
-                active=1;
-            }
-            //connect(device, &NetworkDevice::statusChanged, this, &NetworkMonitor::onDeviceStatusChanged);
-
-            device->doStatusChange(active);
-
-            pingprocess->deleteLater();
-
-        });
-
-        pingprocess->start("ping", QStringList()<<"-c"<<"1"<<device->IP_Address());
-
+bool NetworkMonitor::IPAddressValidity(QString &IP_Address){
+    if(IP_Address.count('.') != 3){
+        return false;
     }
 
+    QHostAddress host_address;
+    bool is_valid = host_address.setAddress(IP_Address.trimmed()) && host_address.protocol() == QAbstractSocket::IPv4Protocol;
+    return is_valid;
+}
 
+void NetworkMonitor::connectDevices(NetworkDevice *new_dev)
+{
+    connect(new_dev, &NetworkDevice::statusChanged,this, &NetworkMonitor::onDeviceStatusChanged);
+    connect(new_dev,&NetworkDevice::deviceDownAlert,this,&NetworkMonitor::onDeviceAlert);
+    connect(new_dev,&NetworkDevice::deviceRecovory,this,&NetworkMonitor::onDeviceRecovery);
+}
+
+void NetworkMonitor::onFileChanged(const QString &path){
+    try{
+
+        QFile file(path);
+        if (!file.exists())
+            throw FileNotFoundException(path);
+        if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+            throw FileOpenException(path, file.errorString());
+        if (file.size() == 0)
+            throw FileEmptyException(path);
+
+        if(!watcher.files().contains(path))
+            watcher.addPath(path);
+
+        n_devices.clear();
+
+        QTextStream stream(&file);
+
+        long line_no_couter=-1;
+
+        while(!stream.atEnd()){
+            QString line = stream.readLine();
+            ++line_no_couter;
+            if(line.startsWith(QChar('#')) || line.trimmed().isEmpty()){
+                continue;
+            }
+            auto parts = line.split(',');
+            bool valid_IP_Address = IPAddressValidity(parts.last());
+            if(valid_IP_Address){
+                qInfo()<<parts.first()<<" IP is Valid";
+            }
+            if(parts.size()!=2){
+                throw FileNotValidException(path);
+            }
+
+            n_devices.insert(parts[0], {parts[1], line_no_couter});
+
+        }
+
+        foreach (auto *dev, m_devices) {
+            if(n_devices.contains(dev->deviceName())){
+                dev->set_IP(n_devices[dev->deviceName()].first);
+                n_devices.remove(dev->deviceName());
+            }
+            else{
+                continue;
+            }
+        }
+
+        for (auto it=n_devices.begin(); it != n_devices.end(); ++it) {
+            QString dev_name=it.key();
+            QString ip=n_devices[dev_name].first;
+            NetworkDevice *dev = new NetworkDevice(dev_name, ip);
+
+            int inx=n_devices[dev_name].second;
+            if(inx>=m_devices.size()){
+                m_devices.append(dev);
+            }
+            else{
+                m_devices.insert(inx, dev);
+            }
+            connectDevices(dev);
+
+        }
+
+    }
+    catch(FileException &ex){
+        qWarning()<<"ERROR: "<<ex.Message();
+        return;
+    }
 
 }
+
+void NetworkMonitor::FileChangesWatcher(const QString &path){
+    confg_path = QFileInfo(path).absoluteFilePath();
+
+    connect(&watcher, &QFileSystemWatcher::fileChanged, this, &NetworkMonitor::onFileChanged);
+
+    if(watcher.addPath(confg_path)){
+        qInfo() << "[watching] file" << confg_path;
+    }
+    else{
+        qWarning() << "[Cannot watch]" << confg_path;
+    }
+}
+
+
+void NetworkMonitor::onDeviceStatusChanged(QString device_name, bool isOnline, double latency){
+    QString STATUS = (isOnline == true)? "ONLINE" : "OFFLINE";
+
+    qInfo()<<"The Device that holds name: "<< device_name<<" is CHANGED to: "<< STATUS<<" with latenct: "<<latency<<"\r\n";
+    WriteNetworkLogs::deviceChangeLog(device_name, STATUS,latency, "network_log.txt");
+}
+
+void NetworkMonitor::onDeviceAlert(QString deviceName, QString ip, int failCount){
+    qWarning().noquote()<<QString("[ALERT] the device %1 with IP_Address %2 failed to connect for %3 Consecutive Times.").arg(deviceName).arg(ip).arg(failCount);
+    WriteNetworkLogs::deviceAlert(deviceName,ip,failCount,"network_log.txt");
+}
+
+void NetworkMonitor::onDeviceRecovery(QString deviceName, QString ip, double latenct_ms){
+    qInfo()<<QString("[RECOVERY] the device %1 with IP_Address %2 with latency %3 .").arg(deviceName).arg(ip).arg(latenct_ms);
+    WriteNetworkLogs::deviceRecovery(deviceName,ip,latenct_ms,"network_log.txt");
+}
+
+double NetworkMonitor::TXT_file_size_KB(const QString &fileName){
+    QFile file(fileName);
+    double size_in_KB=0;
+
+    if(file.exists()){
+        qint64 size_in_Bytes=file.size();
+        size_in_KB = size_in_Bytes/1000;
+    }
+    else {
+        throw std::runtime_error("Cannot able to get file sie");
+    }
+    return size_in_KB;
+}
+
+int NetworkMonitor::online_devices_no()
+{
+    int c=0;
+    foreach (auto *dev, m_devices) {
+
+        if(dev->Is_Online()){
+            c++;
+        }
+    }
+     return c;
+}
+
+int NetworkMonitor::offline_devices_no()
+{
+
+    return (devices_no() - online_devices_no());
+
+}
+
+int NetworkMonitor::current_cycle_no()
+{
+    return cycle_counter;
+}
+
+int NetworkMonitor::devices_no()
+{
+    return m_devices.size();
+}
+
+void NetworkMonitor::summary_console_log()
+{
+    NetworkDevice *slowest_dev=slowest_device();
+    qInfo()<<"Total No. of devices: "<<devices_no()<<"\r\n"
+            <<"The Online count: "<<online_devices_no()<<"\r\n"
+            <<"and the Offline count: "<<offline_devices_no()<<"\r\n"
+            <<", and the sloest device: "<<slowest_dev->deviceName()<<" with IP"<< slowest_dev->IP_Address();
+}
+
+NetworkDevice *NetworkMonitor::slowest_device()
+{
+    NetworkDevice *slowest_device;
+    double max_latency=0;
+    foreach (auto *dev, m_devices) {
+        if(dev->getMaxLatency() > max_latency){
+            max_latency=dev->getMaxLatency();
+            slowest_device=dev;
+        }
+        else continue;
+    }
+
+    return slowest_device;
+}
+
+void NetworkMonitor::copyFile(const QString &source, const QString &des){
+    QFile source_file(source);
+    if(QFile::exists(des)){
+        QFile::remove(des);
+    }
+
+    try{
+        if(QFile::copy(source, des)){
+            qInfo()<<source<<" file copied Successfully to "<<des;
+            try{
+                if(source_file.open(QIODevice::WriteOnly | QIODevice::Truncate)){
+                    source_file.close();
+                }
+                else{
+                    throw FileOpenException(source, source_file.errorString());
+                }
+            }
+            catch(FileException &ex){
+                qCritical()<<"ERROR: "<<ex.Message();
+            }
+        }
+        else{
+            throw std::runtime_error("Not able to copy");
+        }
+
+    }
+    // catch(FileException &ex){
+    //     qWarning()<<"ERROR: "<<ex.Message();
+    // }
+    catch(...){
+        qCritical()<<"Unknown Error";
+    }
+}
+
+void NetworkMonitor::IP_Activity_Checker(){
+    qInfo() << "--------------- SCAN CYCLE ----------";
+    ++cycle_counter;
+
+    // if(TXT_file_size_KB("network_log.txt") >= 50){
+    //     copyFile("network_log.txt", "network_log_old.txt");
+    // }
+
+    for (NetworkDevice *device : std::as_const(m_devices)) {
+        if(TXT_file_size_KB("network_log.txt") >= 50){
+            copyFile("network_log.txt", "network_log_old.txt");
+        }
+        if (!device) continue;
+
+        const QString pingedName = device->deviceName();
+        const QString pingedIp   = device->IP_Address();
+
+        QPointer<NetworkDevice> dev(device);
+
+        QProcess *pingprocess = new QProcess(this);
+        connect(pingprocess, &QProcess::finished, this,
+                [=](int exitCode, QProcess::ExitStatus exitStatus){
+                    bool active = false;
+                    double latency = 0;
+
+                    if (exitStatus == QProcess::NormalExit && exitCode == 0) {
+                        const QString out = QString::fromLocal8Bit(pingprocess->readAllStandardOutput());
+                        const int pos = out.indexOf("time=");
+                        if (pos != -1) {
+                            const int start = pos + 5;
+                            const int end = out.indexOf(' ', start);
+                            bool ok = false;
+                            const double val = out.mid(start, end - start).toDouble(&ok);
+                            if (ok) { active = true; latency = val; }
+                        }
+                    }
+
+                    if (dev && dev->deviceName() == pingedName && dev->IP_Address() == pingedIp) {
+                        dev->recordPingResults(pingedName, pingedIp, active, latency);
+                        dev->doStatusChange(active);
+                    }
+                    pingprocess->deleteLater();
+                });
+
+        pingprocess->start("ping", QStringList() << "-c" << "1" << pingedIp);
+        QTimer::singleShot(2000, pingprocess, [=](){
+            if (pingprocess->state() != QProcess::NotRunning)
+                pingprocess->kill();
+        });
+    }
+    if(cycle_counter==3){
+        summary_console_log();
+        WriteNetworkLogs::summaryMonitorLogs("monitor_summary", devices_no(), online_devices_no(), offline_devices_no(), slowest_device());
+        cycle_counter=0;
+    }
+}
+
+
 
