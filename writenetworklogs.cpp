@@ -101,6 +101,9 @@ void WriteNetworkLogs::summaryMonitorLogs(const QString &fileName, const int &de
 {
     try{
         QFile file(fileName);
+        if(!file.exists()){
+            throw FileNotFoundException(fileName);
+        }
 
         if(!file.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text)){
             throw FileOpenException(fileName, file.errorString());
@@ -125,11 +128,11 @@ void WriteNetworkLogs::summaryMonitorLogs(const QString &fileName, const int &de
             throw FileWriteException(fileName, file.errorString());
         }
     }
-    catch(FileWriteException &ex){
+    catch(FileNotFoundException &ex){
         qCritical()<<"ERROR: "<<ex.Message();
     }
-    catch(...){
-        qCritical()<<"Unknown Error";
+    catch(FileOpenException &ex){
+        qCritical()<<"ERROR: "<<ex.Message();
     }
 }
 

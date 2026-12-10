@@ -321,7 +321,7 @@ void NetworkMonitor::IP_Activity_Checker(){
     }
     if(cycle_counter==3){
         summary_console_log();
-        WriteNetworkLogs::summaryMonitorLogs("monitor_summary", devices_no(), online_devices_no(), offline_devices_no(), slowest_device());
+        WriteNetworkLogs::summaryMonitorLogs("monitor_summary.txt", devices_no(), online_devices_no(), offline_devices_no(), slowest_device());
         cycle_counter=0;
     }
 }
