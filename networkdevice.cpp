@@ -24,6 +24,7 @@ void NetworkDevice::recordPingResults(QString device_name, QString ip, bool stat
         ++successCount;
         totalLatency+=latency_ms;
         maxLatency = qMax(maxLatency,latency_ms);
+        latency_MS=latency_ms;
         if(consecutiveFailures >= 3){
             consecutiveFailures=0;
             emit deviceRecovory(device_name, ip, latency_ms);
@@ -40,6 +41,6 @@ void NetworkDevice::recordPingResults(QString device_name, QString ip, bool stat
 void NetworkDevice::doStatusChange(bool status){
     if(status!=this->isOnline){
         this->isOnline=status;
-        emit NetworkDevice::statusChanged(this->device_name, this->isOnline, this->getMaxLatency());
+        emit NetworkDevice::statusChanged(this->device_name, this->isOnline, this->latency_MS);
     }
 }

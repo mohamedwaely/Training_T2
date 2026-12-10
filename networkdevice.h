@@ -52,6 +52,9 @@ public:
     double getMaxLatency(){
         return this->maxLatency;
     }
+    double getLatency(){
+        return latency_MS;
+    }
 
 
 signals:
@@ -66,7 +69,7 @@ private:
     int successCount =0;
     double totalLatency=0;
     double maxLatency=0;
-
+    double latency_MS=0;
 };
 
 #endif // NETWORKDEVICE_H

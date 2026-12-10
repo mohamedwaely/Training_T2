@@ -7,6 +7,7 @@
 #include <QObject>
 #include <QHostAddress>
 #include <csignal>
+#include <QEventLoop>
 
 #include "networkdevice.h"
 #include "networkmonitor.h"
@@ -14,6 +15,7 @@
 #include "Exceptions/FileNotFoundException.h"
 #include "Exceptions/FileEmptyException.h"
 #include "Exceptions/FileNotValidException.h"
+#include "unixsignalnotifier.h"
 
 using namespace std;
 
@@ -35,8 +37,8 @@ QList<NetworkDevice*> read_devices(const QString &fileName){
     QList<NetworkDevice*> devices;
     long line_no_couter=0;
 
-    while(!txt_stream.atEnd()){
-        try{
+    try{
+        while(!txt_stream.atEnd()){
             QString line = txt_stream.readLine();
             line_no_couter++;
             if(line.startsWith(QChar('#')) || line.trimmed().isEmpty()){
@@ -57,14 +59,17 @@ QList<NetworkDevice*> read_devices(const QString &fileName){
 
             //qInfo() << "Device Name:" << parts.first() << "With IP:" << parts.last();
             devices.append(new NetworkDevice(parts[0], parts[1]));
+            file.close();
+        }
+        if(devices.empty()){
+            throw FileEmptyException(fileName);
+        }
 
-        }
-        catch(FileException &ex){
-            qCritical()<<"ERROR: "<<ex.Message();
-        }
+    }
+    catch(FileException &ex){
+        qCritical()<<"ERROR: "<<ex.Message();
     }
 
-    file.close();
     return devices;
 
 }
@@ -77,26 +82,23 @@ void setParent_Devices(QList<NetworkDevice*> &devices, NetworkMonitor *parentMon
     }
 }
 
-// void change_device_status(QList<NetworkDevice*> &devices){
-//     for(auto i=0;i<devices.size();++i){
+//volatile sig_atomic_t interrupt_flag=0;
 
-//         if(i%2==0){
-//             devices[i]->doStatusChange(false);
-//         }
-//         else continue;
-//     }
+// void sigHandler(int)
+// {
+//     interrupt_flag=1;
 // }
-
-void sigHandler(int)
-{
-    QCoreApplication::quit();
-}
 
 int main(int argc, char *argv[])
 {
     QCoreApplication a(argc, argv);
-    std::signal(SIGINT,  sigHandler);
-    std::signal(SIGTERM, sigHandler);
+    // std::signal(SIGINT,  sigHandler);
+    // std::signal(SIGTERM, sigHandler);
+
+    //defining the notifier to cerate descriptor and connect with QSocketNotifier
+    UnixSignalNotifier* notifier = new UnixSignalNotifier(&a);
+    std::signal(SIGINT,  UnixSignalNotifier::intSignalHandler);
+    std::signal(SIGTERM, UnixSignalNotifier::termSignalHandler);
 
 
     QList<NetworkDevice*> devices;
@@ -118,16 +120,20 @@ int main(int argc, char *argv[])
     monitor.set_M_devices(devices);
     monitor.FileChangesWatcher("devices_data_file.txt");
 
+
     QTimer *timer=new QTimer(&a);
 
     QTimer::connect(timer, &QTimer::timeout, &monitor, &NetworkMonitor::IP_Activity_Checker);
-
     timer->start(5000);
 
-    //QTimer::singleShot(20000, &a, &QCoreApplication::quit);
+    // QTimer *interruptFlagCheckingTimer = new QTimer(&a);
+    // QTimer::connect(interruptFlagCheckingTimer, &QTimer::timeout, &a, [](){
+    //     if(interrupt_flag == 1){
+    //         QCoreApplication::quit();
+    //     }
+    // });
+    // interruptFlagCheckingTimer->start(10);
 
-    //change_device_status(devices);
-    //QTimer::singleShot(4000, &a, &QCoreApplication::quit);
 
 
     return QCoreApplication::exec();

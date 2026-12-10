@@ -13,6 +13,7 @@ SOURCES += \
     main.cpp \
     networkdevice.cpp \
     networkmonitor.cpp \
+    unixsignalnotifier.cpp \
     writenetworklogs.cpp
 
 
@@ -24,6 +25,7 @@ HEADERS += \
     Exceptions/FileEmptyException.h \
     Exceptions/FileNotValidException.h \
     networkmonitor.h \
+    unixsignalnotifier.h \
     writenetworklogs.h \
     Exceptions/FileWriteException.h
 

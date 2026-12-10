@@ -98,7 +98,7 @@ void NetworkMonitor::onFileChanged(const QString &path){
         for (auto it=n_devices.begin(); it != n_devices.end(); ++it) {
             QString dev_name=it.key();
             QString ip=n_devices[dev_name].first;
-            NetworkDevice *dev = new NetworkDevice(dev_name, ip);
+            NetworkDevice *dev = new NetworkDevice(dev_name, ip, this);
 
             int inx=n_devices[dev_name].second;
             if(inx>=m_devices.size()){
@@ -142,11 +142,11 @@ void NetworkMonitor::onDeviceStatusChanged(QString device_name, bool isOnline, d
     QString STATUS = (isOnline == true)? "ONLINE" : "OFFLINE";
 
     qInfo()<<"The Device that holds name: "<< device_name<<" is CHANGED to: "<< STATUS<<" with latenct: "<<latency<<"\r\n";
-    WriteNetworkLogs::deviceChangeLog(device_name, STATUS,latency, "network_log.txt");
+    WriteNetworkLogs::deviceChangeLog(device_name, isOnline,latency, "network_log.txt");
 }
 
 void NetworkMonitor::onDeviceAlert(QString deviceName, QString ip, int failCount){
-    qWarning().noquote()<<QString("[ALERT] the device %1 with IP_Address %2 failed to connect for %3 Consecutive Times.").arg(deviceName).arg(ip).arg(failCount);
+    qWarning().noquote()<<QString("[ALERT] the device %1 with IP_Address %2 \r\n failed to connect for %3 Consecutive Times.").arg(deviceName).arg(ip).arg(failCount);
     WriteNetworkLogs::deviceAlert(deviceName,ip,failCount,"network_log.txt");
 }
 
@@ -206,10 +206,18 @@ int NetworkMonitor::devices_no()
 void NetworkMonitor::summary_console_log()
 {
     NetworkDevice *slowest_dev=slowest_device();
-    qInfo()<<"Total No. of devices: "<<devices_no()<<"\r\n"
-            <<"The Online count: "<<online_devices_no()<<"\r\n"
-            <<"and the Offline count: "<<offline_devices_no()<<"\r\n"
-            <<", and the sloest device: "<<slowest_dev->deviceName()<<" with IP"<< slowest_dev->IP_Address();
+    if(slowest_dev){
+        qInfo()<<"Total No. of devices: "<<devices_no()<<"\r\n"
+                <<"The Online count: "<<online_devices_no()<<"\r\n"
+                <<"and the Offline count: "<<offline_devices_no()<<"\r\n"
+                <<", and the sloest device: "<<slowest_dev->deviceName()<<" with IP"<< slowest_dev->IP_Address();
+    }
+    else{
+        qInfo()<<"Total No. of devices: "<<devices_no()<<"\r\n"
+                <<"The Online count: "<<online_devices_no()<<"\r\n"
+                <<"and the Offline count: "<<offline_devices_no()<<"\r\n";
+    }
+
 }
 
 NetworkDevice *NetworkMonitor::slowest_device()
@@ -278,7 +286,7 @@ void NetworkMonitor::IP_Activity_Checker(){
         const QString pingedName = device->deviceName();
         const QString pingedIp   = device->IP_Address();
 
-        QPointer<NetworkDevice> dev(device);
+        NetworkDevice* dev(device);
 
         QProcess *pingprocess = new QProcess(this);
         connect(pingprocess, &QProcess::finished, this,

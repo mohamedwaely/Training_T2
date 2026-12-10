@@ -11,7 +11,7 @@ WriteNetworkLogs::WriteNetworkLogs(QObject *parent)
     : QObject{parent}
 {}
 
-void WriteNetworkLogs::deviceChangeLog(const QString &device_name, const QString &status, const double &latency, const QString &file_name){
+void WriteNetworkLogs::deviceChangeLog(const QString &device_name, const bool &isOnline, const double &latency, const QString &file_name){
     try{
         QFile file(file_name);
 
@@ -25,7 +25,14 @@ void WriteNetworkLogs::deviceChangeLog(const QString &device_name, const QString
         QDate day_date = QDate::currentDate();
         QTime time = QTime::currentTime();
 
-        stream<<device_name<<"  "<< status << "  " << day_date.toString("yyyy-MM-dd") <<"  "<< time.toString("HH:mm:ss")<<" [LATENCT] is: "<<latency<<"\r\n";
+        QString deviceStatus = (isOnline == true)? "ONLINE" : "OFFLINE";
+
+        if(isOnline){
+            stream<<device_name<<"  "<< deviceStatus << "  " << day_date.toString("yyyy-MM-dd") <<"  "<< time.toString("HH:mm:ss")<<" [LATENCT] is: "<<latency<<"\r\n";
+        }
+        else{
+            stream<<device_name<<"  "<< deviceStatus << "  " << day_date.toString("yyyy-MM-dd") <<"  "<< time.toString("HH:mm:ss")<<"\r\n";
+        }
 
         if(stream.status() != QTextStream::Ok){
             throw FileWriteException(file_name, file.errorString());
@@ -51,7 +58,7 @@ void WriteNetworkLogs::deviceAlert(const QString &device_name, const QString &ip
 
         QTextStream stream(&file);
 
-        stream<<"[ALERT] the device"<<device_name<<" with IP_Address "<< ip << "  failed to Connect for: "<<failCount<<"\r\n";
+        stream<<"[ALERT] the device"<<device_name<<" with IP_Address "<< ip << " \r\nfailed to Connect for: "<<failCount<<"\r\n";
 
         if(stream.status() != QTextStream::Ok){
             throw FileWriteException(file_name, file.errorString());
@@ -100,11 +107,19 @@ void WriteNetworkLogs::summaryMonitorLogs(const QString &fileName, const int &de
         }
 
         QTextStream stream(&file);
+        if(slowest_device){
+            stream<<"Total devices No. : "<<devices_number
+                   <<" , Online devices No.: "<< online_devices_number
+                   << " , Offline devices No.:  "<<offline_devices_no
+                   <<" , The slowest device is: "<<slowest_device->deviceName()<<" wth IP: "<<slowest_device->IP_Address()<<"\r\n";
+        }
+        else{
+            stream<<"Total devices No. : "<<devices_number
+                   <<" , Online devices No.: "<< online_devices_number
+                   << " , Offline devices No.:  "<<offline_devices_no<<"\r\n";
+        }
 
-        stream<<"Total devices No. : "<<devices_number
-               <<" , Online devices No.: "<< online_devices_number
-               << " , Offline devices No.:  "<<offline_devices_no
-               <<" , The slowest device is: "<<slowest_device->deviceName()<<" wth IP: "<<slowest_device->IP_Address()<<"\r\n";
+
 
         if(stream.status() != QTextStream::Ok){
             throw FileWriteException(fileName, file.errorString());
