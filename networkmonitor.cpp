@@ -73,12 +73,12 @@ void NetworkMonitor::onFileChanged(const QString &path){
                 continue;
             }
             auto parts = line.split(',');
+            if(parts.size()!=2){
+                throw FileNotValidException(path);
+            }
             bool valid_IP_Address = IPAddressValidity(parts.last());
             if(valid_IP_Address){
                 qInfo()<<parts.first()<<" IP is Valid";
-            }
-            if(parts.size()!=2){
-                throw FileNotValidException(path);
             }
 
             n_devices.insert(parts[0], {parts[1], line_no_couter});
@@ -124,11 +124,16 @@ void NetworkMonitor::FileChangesWatcher(const QString &path){
 
     connect(&watcher, &QFileSystemWatcher::fileChanged, this, &NetworkMonitor::onFileChanged);
 
-    if(watcher.addPath(confg_path)){
-        qInfo() << "[watching] file" << confg_path;
+    try{
+        if(watcher.addPath(confg_path)){
+            qInfo() << "[watching] file" << confg_path;
+        }
+        else{
+            throw FileNotFoundException(path);
+        }
     }
-    else{
-        qWarning() << "[Cannot watch]" << confg_path;
+    catch(FileException &ex){
+        qCritical()<<"ERROR: "<<ex.Message();
     }
 }
 
@@ -153,15 +158,20 @@ void NetworkMonitor::onDeviceRecovery(QString deviceName, QString ip, double lat
 double NetworkMonitor::TXT_file_size_KB(const QString &fileName){
     QFile file(fileName);
     double size_in_KB=0;
+    try{
 
-    if(file.exists()){
-        qint64 size_in_Bytes=file.size();
-        size_in_KB = size_in_Bytes/1000;
+        if(file.exists()){
+            qint64 size_in_Bytes=file.size();
+            size_in_KB = size_in_Bytes/1000.0;
+        }
+        else {
+            throw FileNotFoundException(fileName);
+        }
+        return size_in_KB;
     }
-    else {
-        throw std::runtime_error("Cannot able to get file sie");
+    catch (FileException &ex){
+        qCritical()<<"ERROR: "<<ex.Message();
     }
-    return size_in_KB;
 }
 
 int NetworkMonitor::online_devices_no()
@@ -204,7 +214,7 @@ void NetworkMonitor::summary_console_log()
 
 NetworkDevice *NetworkMonitor::slowest_device()
 {
-    NetworkDevice *slowest_device;
+    NetworkDevice *slowest_device=nullptr;
     double max_latency=0;
     foreach (auto *dev, m_devices) {
         if(dev->getMaxLatency() > max_latency){

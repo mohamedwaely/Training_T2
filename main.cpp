@@ -43,16 +43,18 @@ QList<NetworkDevice*> read_devices(const QString &fileName){
                 continue;
             }
             auto parts = line.split(',');
-            bool valid_IP_Address = NetworkMonitor::IPAddressValidity(parts.last());
-            if(valid_IP_Address){
-                qInfo()<<parts.first()<<" IP is Valid";
-            }
             if(parts.size()!=2){
                 throw FileNotValidException(fileName);
             }
+            bool valid_IP_Address = NetworkMonitor::IPAddressValidity(parts.last());
             if(!valid_IP_Address){
                 throw FileNotValidException(fileName, line_no_couter, parts.last());
             }
+            if(valid_IP_Address){
+                qInfo()<<parts.first()<<" IP is Valid";
+            }
+
+
             //qInfo() << "Device Name:" << parts.first() << "With IP:" << parts.last();
             devices.append(new NetworkDevice(parts[0], parts[1]));
 
