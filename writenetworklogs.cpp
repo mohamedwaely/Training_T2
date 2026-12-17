@@ -123,18 +123,18 @@ void WriteNetworkLogs::summaryMonitorLogs(const QString &fileName, const int &de
         }
 
 
-
         if(stream.status() != QTextStream::Ok){
             throw FileWriteException(fileName, file.errorString());
         }
     }
-    catch(FileNotFoundException &ex){
+    catch(FileException &ex){
         qCritical()<<"ERROR: "<<ex.Message();
     }
-    catch(FileOpenException &ex){
-        qCritical()<<"ERROR: "<<ex.Message();
+    catch(...){
+        qCritical()<<"Unknown Error...";
     }
 }
+
 
 
 

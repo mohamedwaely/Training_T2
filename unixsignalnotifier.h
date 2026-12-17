@@ -21,6 +21,7 @@ public slots:
     // Qt signal handlers.
     void handleSigInt();
     void handleSigTerm();
+    void consoleInput(const QString &message);
 
 private:
     static int sigIntFd[2];

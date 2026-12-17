@@ -1,6 +1,7 @@
 
 QT = core
 QT += network
+QT += concurrent
 
 CONFIG += c++17 cmdline
 
@@ -10,14 +11,17 @@ CONFIG += c++17 cmdline
 
 
 SOURCES += \
+    consolereader.cpp \
     main.cpp \
     networkdevice.cpp \
     networkmonitor.cpp \
+    pingworker.cpp \
     unixsignalnotifier.cpp \
     writenetworklogs.cpp
 
 
 HEADERS += \
+    consolereader.h \
     networkdevice.h \
     Exceptions/FileException.h \
     Exceptions/FileNotFoundException.h \
@@ -25,6 +29,7 @@ HEADERS += \
     Exceptions/FileEmptyException.h \
     Exceptions/FileNotValidException.h \
     networkmonitor.h \
+    pingworker.h \
     unixsignalnotifier.h \
     writenetworklogs.h \
     Exceptions/FileWriteException.h

@@ -53,7 +53,9 @@ void UnixSignalNotifier::handleSigTerm()
     QCoreApplication::quit();
 
     snTerm->setEnabled(true);
-
+}
+void UnixSignalNotifier::consoleInput(const QString &message) {
+    qDebug()<<"****TERMINAL: "<<message;
 }
 
 void UnixSignalNotifier::handleSigInt()

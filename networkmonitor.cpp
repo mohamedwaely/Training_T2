@@ -7,22 +7,38 @@
 #include <QHostAddress>
 #include <QPointer>
 #include <QSharedPointer>
+#include <csignal>
 
 #include <writenetworklogs.h>
 #include "Exceptions/FileOpenException.h"
 #include "Exceptions/FileNotFoundException.h"
 #include "Exceptions/FileEmptyException.h"
 #include "Exceptions/FileNotValidException.h"
+#include <pingworker.h>
 
 NetworkMonitor::NetworkMonitor(QObject *parent)
     : QObject{parent}
 {
     qInfo()<<this<<" Constructor "<<" NetworkMonitor => "<<parent;
 
+    connect(timer, &QTimer::timeout, this, &NetworkMonitor::IP_Activity_Checker);
+    timer->start(5000);
+
+    PingWorkerThread.setObjectName("Worker Thread");
+    Worker.moveToThread(&PingWorkerThread);
+
+    QObject::connect(this, &NetworkMonitor::pingWorkerSignal, &Worker, &PingWorker::doPinging, Qt::QueuedConnection);
+
+    PingWorkerThread.start();
+
+
 }
 
 NetworkMonitor::~NetworkMonitor(){
     qInfo()<<this<<" Destructor "<<" NetworkMonitor => "<<parent();
+
+    PingWorkerThread.quit();
+    PingWorkerThread.wait();
 
     qDeleteAll(m_devices.begin(), m_devices.end());
     m_devices.clear();
@@ -47,6 +63,7 @@ void NetworkMonitor::connectDevices(NetworkDevice *new_dev)
 }
 
 void NetworkMonitor::onFileChanged(const QString &path){
+    qInfo()<<QThread::currentThread();
     try{
 
         QFile file(path);
@@ -85,6 +102,8 @@ void NetworkMonitor::onFileChanged(const QString &path){
 
         }
 
+        QMutexLocker locker(&Worker.devicesMutex); // lock
+
         foreach (auto *dev, m_devices) {
             if(n_devices.contains(dev->deviceName())){
                 dev->set_IP(n_devices[dev->deviceName()].first);
@@ -116,7 +135,23 @@ void NetworkMonitor::onFileChanged(const QString &path){
         qWarning()<<"ERROR: "<<ex.Message();
         return;
     }
+}
 
+void NetworkMonitor::pause() {
+    timer->stop();
+}
+
+void NetworkMonitor::resume() {
+    timer->start();
+}
+
+void NetworkMonitor::status() {
+    qDebug()<<"hello, from status...";
+}
+
+void NetworkMonitor::raiseSIGINT()
+{
+    std::raise(SIGINT);
 }
 
 void NetworkMonitor::FileChangesWatcher(const QString &path){
@@ -183,7 +218,7 @@ int NetworkMonitor::online_devices_no()
             c++;
         }
     }
-     return c;
+    return c;
 }
 
 int NetworkMonitor::offline_devices_no()
@@ -224,6 +259,7 @@ NetworkDevice *NetworkMonitor::slowest_device()
 {
     NetworkDevice *slowest_device=nullptr;
     double max_latency=0;
+
     foreach (auto *dev, m_devices) {
         if(dev->getMaxLatency() > max_latency){
             max_latency=dev->getMaxLatency();
@@ -273,54 +309,58 @@ void NetworkMonitor::IP_Activity_Checker(){
     qInfo() << "--------------- SCAN CYCLE ----------";
     ++cycle_counter;
 
-    // if(TXT_file_size_KB("network_log.txt") >= 50){
-    //     copyFile("network_log.txt", "network_log_old.txt");
+    if(TXT_file_size_KB("network_log.txt") >= 50){
+        copyFile("network_log.txt", "network_log_old.txt");
+    }
+
+
+    emit pingWorkerSignal(this->m_devices);
+
+    // for (NetworkDevice *device : std::as_const(m_devices)) {
+    //     if(TXT_file_size_KB("network_log.txt") >= 50){
+    //         copyFile("network_log.txt", "network_log_old.txt");
+    //     }
+    //     if (!device) continue;
+
+    //     const QString pingedName = device->deviceName();
+    //     const QString pingedIp   = device->IP_Address();
+
+    //     NetworkDevice* dev(device);
+
+    //     QProcess *pingprocess = new QProcess(this);
+    //     connect(pingprocess, &QProcess::finished, this,
+    //             [=](int exitCode, QProcess::ExitStatus exitStatus){
+    //                 bool active = false;
+    //                 double latency = 0;
+
+    //                 if (exitStatus == QProcess::NormalExit && exitCode == 0) {
+    //                     const QString out = QString::fromLocal8Bit(pingprocess->readAllStandardOutput());
+    //                     const int pos = out.indexOf("time=");
+    //                     if (pos != -1) {
+    //                         const int start = pos + 5;
+    //                         const int end = out.indexOf(' ', start);
+    //                         bool ok = false;
+    //                         const double val = out.mid(start, end - start).toDouble(&ok);
+    //                         if (ok) { active = true; latency = val; }
+    //                     }
+    //                 }
+
+    //                 if (dev && dev->deviceName() == pingedName && dev->IP_Address() == pingedIp) {
+    //                     dev->recordPingResults(pingedName, pingedIp, active, latency);
+    //                     dev->doStatusChange(active);
+    //                 }
+    //                 pingprocess->deleteLater();
+    //             });
+
+    //     pingprocess->start("ping", QStringList() << "-c" << "1" << pingedIp);
+    //     QTimer::singleShot(2000, pingprocess, [=](){
+    //         if (pingprocess->state() != QProcess::NotRunning)
+    //             pingprocess->kill();
+    //     });
     // }
 
-    for (NetworkDevice *device : std::as_const(m_devices)) {
-        if(TXT_file_size_KB("network_log.txt") >= 50){
-            copyFile("network_log.txt", "network_log_old.txt");
-        }
-        if (!device) continue;
-
-        const QString pingedName = device->deviceName();
-        const QString pingedIp   = device->IP_Address();
-
-        NetworkDevice* dev(device);
-
-        QProcess *pingprocess = new QProcess(this);
-        connect(pingprocess, &QProcess::finished, this,
-                [=](int exitCode, QProcess::ExitStatus exitStatus){
-                    bool active = false;
-                    double latency = 0;
-
-                    if (exitStatus == QProcess::NormalExit && exitCode == 0) {
-                        const QString out = QString::fromLocal8Bit(pingprocess->readAllStandardOutput());
-                        const int pos = out.indexOf("time=");
-                        if (pos != -1) {
-                            const int start = pos + 5;
-                            const int end = out.indexOf(' ', start);
-                            bool ok = false;
-                            const double val = out.mid(start, end - start).toDouble(&ok);
-                            if (ok) { active = true; latency = val; }
-                        }
-                    }
-
-                    if (dev && dev->deviceName() == pingedName && dev->IP_Address() == pingedIp) {
-                        dev->recordPingResults(pingedName, pingedIp, active, latency);
-                        dev->doStatusChange(active);
-                    }
-                    pingprocess->deleteLater();
-                });
-
-        pingprocess->start("ping", QStringList() << "-c" << "1" << pingedIp);
-        QTimer::singleShot(2000, pingprocess, [=](){
-            if (pingprocess->state() != QProcess::NotRunning)
-                pingprocess->kill();
-        });
-    }
     if(cycle_counter==3){
-        summary_console_log();
+        // summary_console_log();
         WriteNetworkLogs::summaryMonitorLogs("monitor_summary.txt", devices_no(), online_devices_no(), offline_devices_no(), slowest_device());
         cycle_counter=0;
     }

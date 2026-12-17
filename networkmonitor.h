@@ -6,8 +6,10 @@
 #include <QProcess>
 #include <QFileSystemWatcher>
 #include <QFileInfo>
-
+#include <QThread>
 #include "networkdevice.h"
+#include <pingworker.h>
+#include <QTimer>
 
 class NetworkMonitor : public QObject
 {
@@ -26,16 +28,26 @@ public:
     int offline_devices_no();
     int current_cycle_no();
     int devices_no();
-    void summary_console_log();
+    // void summary_console_log();
     NetworkDevice* slowest_device();
 
+    PingWorker Worker;
+    QThread PingWorkerThread;
+
 signals:
+    void pingWorkerSignal(const QList<NetworkDevice*> &m_devices);
 
 public slots:
     void onDeviceStatusChanged(QString device_name, bool isOnline, double latenct);
     void onDeviceAlert(QString deviceName, QString ip, int failCount);
     void onDeviceRecovery(QString deviceName, QString ip, double latenct_ms);
     void onFileChanged(const QString &path);
+    void summary_console_log();
+
+    void pause();
+    void resume();
+    void status();
+    void raiseSIGINT();
 
     void IP_Activity_Checker();
 
@@ -51,6 +63,9 @@ private:
     QString confg_path;
     QMap<QString,QPair<QString,long>> n_devices;
     int cycle_counter=0;
+
+    QTimer *timer=new QTimer(this);
+
 
 };
 

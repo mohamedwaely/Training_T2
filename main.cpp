@@ -16,6 +16,10 @@
 #include "Exceptions/FileEmptyException.h"
 #include "Exceptions/FileNotValidException.h"
 #include "unixsignalnotifier.h"
+#include "pingworker.h"
+#include "consolereader.h"
+
+#include<QThread>
 
 using namespace std;
 
@@ -95,6 +99,10 @@ int main(int argc, char *argv[])
     // std::signal(SIGINT,  sigHandler);
     // std::signal(SIGTERM, sigHandler);
 
+    QThread::currentThread()->setObjectName("Main Thread");
+
+
+
     //defining the notifier to cerate descriptor and connect with QSocketNotifier
     UnixSignalNotifier* notifier = new UnixSignalNotifier(&a);
     std::signal(SIGINT,  UnixSignalNotifier::intSignalHandler);
@@ -103,6 +111,12 @@ int main(int argc, char *argv[])
 
     QList<NetworkDevice*> devices;
     NetworkMonitor monitor(&a);
+
+    ConsoleReader console;
+    QObject::connect(&console, &ConsoleReader::quit, &monitor, &NetworkMonitor::raiseSIGINT);
+    QObject::connect(&console, &ConsoleReader::pause, &monitor, &NetworkMonitor::pause);
+    QObject::connect(&console, &ConsoleReader::resume, &monitor, &NetworkMonitor::resume);
+    QObject::connect(&console, &ConsoleReader::status, &monitor, &NetworkMonitor::summary_console_log);
 
 
     try{
@@ -120,19 +134,9 @@ int main(int argc, char *argv[])
     monitor.set_M_devices(devices);
     monitor.FileChangesWatcher("devices_data_file.txt");
 
-
-    QTimer *timer=new QTimer(&a);
-
-    QTimer::connect(timer, &QTimer::timeout, &monitor, &NetworkMonitor::IP_Activity_Checker);
-    timer->start(5000);
-
-    // QTimer *interruptFlagCheckingTimer = new QTimer(&a);
-    // QTimer::connect(interruptFlagCheckingTimer, &QTimer::timeout, &a, [](){
-    //     if(interrupt_flag == 1){
-    //         QCoreApplication::quit();
-    //     }
-    // });
-    // interruptFlagCheckingTimer->start(10);
+    // QTimer *timer=new QTimer(&a);
+    // QTimer::connect(timer, &QTimer::timeout, &monitor, &NetworkMonitor::IP_Activity_Checker);
+    // timer->start(5000);
 
 
 
